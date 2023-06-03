@@ -5,6 +5,92 @@ Fk:loadTranslationTable{
   ["mou_yu"] = "谋攻篇-虞包",
 }
 
+local mouyuanshao = General(extension, "mou__yuanshao", "qun", 4)
+
+local mouxueyi = fk.CreateTriggerSkill{
+  name = "mou__xueyi$",
+  anim_type = "drawcard",
+  events = {fk.TargetSpecified},
+  can_trigger = function(self, event, target, player, data)
+   local room = player.room
+   local to = room:getPlayerById(data.to)
+   return target == player and player:hasSkill(self.name) and to.kingdom == "qun" and to ~= player
+  end,
+  on_use = function(self, event, target, player, data)
+    player:drawCards(1, self.name)
+  end,
+}
+local mouxueyi_Max = fk.CreateMaxCardsSkill{
+  name = "#mou_xueyi__Max",
+  correct_func = function(self, player)
+    if player:hasSkill(self.name) then
+      local hmax = 0
+      for _, p in ipairs(Fk:currentRoom().alive_players) do
+        if p ~= player and p.kingdom == "qun" then 
+          hmax = hmax + 1
+        end
+      end
+      return hmax *2
+    else
+      return 0
+    end
+  end,
+}
+
+
+local mouluanjiDraw = fk.CreateTriggerSkill{
+  name = "#mou_luanji__Draw",
+  anim_type = "offensive",
+  events = {fk.CardUseFinished,fk.CardRespondFinished},
+  can_trigger = function(self, event, target, player, data)
+    if player:hasSkill("mouluanji") and data.card.name == "jink" then
+      return data.responseToEvent and data.responseToEvent.from == player.id and data.responseToEvent.card.name =="archery_attack"
+    end 
+  end,
+  on_cost = function() return true end,
+  on_use = function(self, event, target, player, data)
+    player:drawCards(1, self.name)
+  end,
+}
+local mouluanji = fk.CreateViewAsSkill{
+  name = "mouluanji",
+  anim_type = "offensive",
+  pattern = "archery_attack",
+  enabled_at_play = function(self, player)
+        return player:usedSkillTimes(self.name) == 0
+  end,
+  card_filter = function(self, to_select, selected)
+    if #selected == 1 then 
+      return Fk:currentRoom():getCardArea(to_select) ~= Player.Equip 
+    elseif #selected == 2 then
+      return false
+    end
+
+    return Fk:currentRoom():getCardArea(to_select) ~= Player.Equip
+  end,
+  view_as = function(self, cards)
+    if #cards ~= 2 then
+      return nil
+    end
+
+    local c = Fk:cloneCard("archery_attack")
+    c:addSubcards(cards)
+    return c
+  end,
+}
+
+Fk:loadTranslationTable{
+  ["mou__yuanshao"] = "谋袁绍",
+  ["mouluanji"] = "乱击",
+  ["#mou_luanji__Draw"] = "乱击",
+  [":mouluanji"] = "①出牌阶段限一次，你可以将两张手牌当做万箭齐发使用。；"..
+  "②当你使用的万箭齐发被【闪】响应时，你摸一张牌。<br/>",
+  ["mou__xueyi"] = "血裔",
+  ["#mou_xueyi__Max"] = "血裔",
+  [":mou__xueyi"] = "主公技，锁定技，①你的手牌上限+2X(X为场上其他群势力角色数)。；"..
+  "②当你使用牌指定其他群势力角色时，你摸一张牌。<br/>",
+}
+
 local moucaoren = General(extension, "mou__caoren", "wei", 4)
 moucaoren.shield = 1
 
