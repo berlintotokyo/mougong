@@ -5,6 +5,98 @@ Fk:loadTranslationTable{
   ["mou_yu"] = "谋攻篇-虞包",
 }
 
+local mouxiahoushi = General(extension, "mou__xiahoushi", "shu", 3, 3, General.Female)
+local mou__qiaoshi = fk.CreateTriggerSkill{
+  name = "mou__qiaoshi",
+  anim_type = "support",
+  events = {fk.Damaged},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:hasSkill(self.name) and not target.dead and player:usedSkillTimes(self.name) == 0 and data.from ~= nil
+  end,
+  on_cost = function(self, event, target, player, data)
+   local room = player.room
+    local from = data.from
+    if from then room:doIndicate(player.id, {from.id}) end 
+    return room:askForSkillInvoke(from, self.name, nil, "#mou__qiaoshi-invoke::"..target.id)
+  end,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    local from = data.from
+    room:recover{
+      who = target,
+      num = data.damage,
+      recoverBy = target,
+      skillName = self.name
+    }
+    from:drawCards(2, self.name)
+  end,
+}
+local mou__yanyu = fk.CreateActiveSkill{
+  name = "mou__yanyu",
+  anim_type = "drawcard",
+  card_num = 1,
+  target_num = 0,
+  can_use = function(self, player)
+    return player:usedSkillTimes(self.name) < 2 and not player:isKongcheng()
+  end,
+  card_filter = function(self, to_select, selected)
+    return #selected == 0 and Fk:getCardById(to_select).trueName == "slash"
+  end,
+  on_use = function(self, room, effect)
+    local player = room:getPlayerById(effect.from)
+    room:moveCards({
+      ids = effect.cards,
+      from = effect.from,
+      toArea = Card.DiscardPile,
+      moveReason = fk.ReasonPutIntoDiscardPile,  --TODO: reason recast
+    })
+    player:drawCards(1, self.name)
+  end,
+}
+local mou__yanyu_record = fk.CreateTriggerSkill{
+  name = "#mou__yanyu_record",
+  anim_type = "support",
+  events = {fk.EventPhaseEnd},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player.phase == player.Play and player:usedSkillTimes("mou__yanyu", Player.HistoryPhase) > 0 and
+      not table.every(player.room:getOtherPlayers(player), function(p) return p == player end)
+  end,
+  on_cost = function(self, event, target, player, data)
+    local room = player.room
+    local to = room:askForChoosePlayers(player, table.map(table.filter(room:getAlivePlayers(), function(p)
+      return p ~= player end), function(p) return p.id end), 1, 1, "#mou__yanyu-draw", self.name, true)
+    if #to > 0 then
+      self.cost_data = room:getPlayerById(to[1])
+      return true
+    end
+  end,
+  on_use = function(self, event, target, player, data)
+    local num = player:usedSkillTimes("mou__yanyu", Player.HistoryPhase)
+    self.cost_data:drawCards(num*3, "mou__yanyu")
+  end,
+}
+mou__yanyu:addRelatedSkill(mou__yanyu_record)
+mouxiahoushi:addSkill(mou__qiaoshi)
+mouxiahoushi:addSkill(mou__yanyu)
+Fk:loadTranslationTable{
+  ["mouxiahoushi"] = "谋夏侯氏",
+  ["mou__qiaoshi"] = "樵拾",
+  [":mou__qiaoshi"] = "每回合限一次，当你受到伤害后，伤害来源可以令你恢复等量伤害值点体力，若如此做，其摸两张牌。",
+  ["mou__yanyu"] = "燕语",
+  [":mou__yanyu"] = "①出牌阶段限两次，你可以重铸【杀】；②出牌阶段结束时，你可以令一名其他角色摸3X张牌(X为你本阶段发动的燕语①次数)。",
+  ["#mou__qiaoshi-invoke"] = "樵拾：你可以令 %dest 恢复等量伤害值的体力，然后你摸两张牌。",
+  ["#mou__yanyu_record"] = "燕语",
+  ["#mou__yanyu-draw"] = "燕语：你可以令一名男性角色摸3X张牌",
+
+  ["~mouxiahoushi"] = "愿有来世，不负前缘……",
+  ["$mou__qiaoshi1"] = "樵前情窦开，君后寻迹来。",
+  ["$mou__qiaoshi2"] = "樵心遇郎君，妾心涟漪生。",
+  ["$mou__yanyu1"] = "伴君一生不寂寞。",
+  ["$mou__yanyu2"] = "感君一回顾，思君朝与暮。",
+}
+
+
+
 local mouyuanshao = General(extension, "mou__yuanshao", "qun", 4)
 
 local mouxueyi = fk.CreateTriggerSkill{
@@ -78,6 +170,10 @@ local mouluanji = fk.CreateViewAsSkill{
     return c
   end,
 }
+
+mouluanji:addRelatedSkill(mouluanjiDraw)
+mouyuanshao:addSkill(mouluanji)
+mouyuanshao:addSkill(mouxueyi)
 
 Fk:loadTranslationTable{
   ["mou__yuanshao"] = "谋袁绍",
