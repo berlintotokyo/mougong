@@ -5,6 +5,188 @@ Fk:loadTranslationTable{
   ["mou_yu"] = "谋攻篇-虞包",
 }
 
+local mouxiahoushi = General(extension, "mou__xiahoushi", "shu", 3, 3, General.Female)
+local mou__qiaoshi = fk.CreateTriggerSkill{
+  name = "mou__qiaoshi",
+  anim_type = "support",
+  events = {fk.Damaged},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:hasSkill(self.name) and not target.dead and player:usedSkillTimes(self.name) == 0 and data.from ~= nil
+  end,
+  on_cost = function(self, event, target, player, data)
+   local room = player.room
+    local from = data.from
+    if from then room:doIndicate(player.id, {from.id}) end 
+    return room:askForSkillInvoke(from, self.name, nil, "#mou__qiaoshi-invoke::"..target.id)
+  end,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    local from = data.from
+    room:recover{
+      who = target,
+      num = data.damage,
+      recoverBy = target,
+      skillName = self.name
+    }
+    from:drawCards(2, self.name)
+  end,
+}
+local mou__yanyu = fk.CreateActiveSkill{
+  name = "mou__yanyu",
+  anim_type = "drawcard",
+  card_num = 1,
+  target_num = 0,
+  can_use = function(self, player)
+    return player:usedSkillTimes(self.name) < 2 and not player:isKongcheng()
+  end,
+  card_filter = function(self, to_select, selected)
+    return #selected == 0 and Fk:getCardById(to_select).trueName == "slash"
+  end,
+  on_use = function(self, room, effect)
+    local player = room:getPlayerById(effect.from)
+    room:moveCards({
+      ids = effect.cards,
+      from = effect.from,
+      toArea = Card.DiscardPile,
+      moveReason = fk.ReasonPutIntoDiscardPile,  --TODO: reason recast
+    })
+    player:drawCards(1, self.name)
+  end,
+}
+local mou__yanyu_record = fk.CreateTriggerSkill{
+  name = "#mou__yanyu_record",
+  anim_type = "support",
+  events = {fk.EventPhaseEnd},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player.phase == player.Play and player:usedSkillTimes("mou__yanyu", Player.HistoryPhase) > 0 and
+      not table.every(player.room:getOtherPlayers(player), function(p) return p == player end)
+  end,
+  on_cost = function(self, event, target, player, data)
+    local room = player.room
+    local to = room:askForChoosePlayers(player, table.map(table.filter(room:getAlivePlayers(), function(p)
+      return p ~= player end), function(p) return p.id end), 1, 1, "#mou__yanyu-draw", self.name, true)
+    if #to > 0 then
+      self.cost_data = room:getPlayerById(to[1])
+      return true
+    end
+  end,
+  on_use = function(self, event, target, player, data)
+    local num = player:usedSkillTimes("mou__yanyu", Player.HistoryPhase)
+    self.cost_data:drawCards(num*3, "mou__yanyu")
+  end,
+}
+mou__yanyu:addRelatedSkill(mou__yanyu_record)
+mouxiahoushi:addSkill(mou__qiaoshi)
+mouxiahoushi:addSkill(mou__yanyu)
+Fk:loadTranslationTable{
+  ["mouxiahoushi"] = "谋夏侯氏",
+  ["mou__qiaoshi"] = "樵拾",
+  [":mou__qiaoshi"] = "每回合限一次，当你受到伤害后，伤害来源可以令你恢复等量伤害值点体力，若如此做，其摸两张牌。",
+  ["mou__yanyu"] = "燕语",
+  [":mou__yanyu"] = "①出牌阶段限两次，你可以重铸【杀】；②出牌阶段结束时，你可以令一名其他角色摸3X张牌(X为你本阶段发动的燕语①次数)。",
+  ["#mou__qiaoshi-invoke"] = "樵拾：你可以令 %dest 恢复等量伤害值的体力，然后你摸两张牌。",
+  ["#mou__yanyu_record"] = "燕语",
+  ["#mou__yanyu-draw"] = "燕语：你可以令一名男性角色摸3X张牌",
+
+  ["~mouxiahoushi"] = "愿有来世，不负前缘……",
+  ["$mou__qiaoshi1"] = "樵前情窦开，君后寻迹来。",
+  ["$mou__qiaoshi2"] = "樵心遇郎君，妾心涟漪生。",
+  ["$mou__yanyu1"] = "伴君一生不寂寞。",
+  ["$mou__yanyu2"] = "感君一回顾，思君朝与暮。",
+}
+
+
+
+local mouyuanshao = General(extension, "mou__yuanshao", "qun", 4)
+
+local mouxueyi = fk.CreateTriggerSkill{
+  name = "mou__xueyi$",
+  anim_type = "drawcard",
+  events = {fk.TargetSpecified},
+  can_trigger = function(self, event, target, player, data)
+   local room = player.room
+   local to = room:getPlayerById(data.to)
+   return target == player and player:hasSkill(self.name) and to.kingdom == "qun" and to ~= player
+  end,
+  on_use = function(self, event, target, player, data)
+    player:drawCards(1, self.name)
+  end,
+}
+local mouxueyi_Max = fk.CreateMaxCardsSkill{
+  name = "#mou_xueyi__Max",
+  correct_func = function(self, player)
+    if player:hasSkill(self.name) then
+      local hmax = 0
+      for _, p in ipairs(Fk:currentRoom().alive_players) do
+        if p ~= player and p.kingdom == "qun" then 
+          hmax = hmax + 1
+        end
+      end
+      return hmax *2
+    else
+      return 0
+    end
+  end,
+}
+
+
+local mouluanjiDraw = fk.CreateTriggerSkill{
+  name = "#mou_luanji__Draw",
+  anim_type = "offensive",
+  events = {fk.CardUseFinished,fk.CardRespondFinished},
+  can_trigger = function(self, event, target, player, data)
+    if player:hasSkill("mouluanji") and data.card.name == "jink" then
+      return data.responseToEvent and data.responseToEvent.from == player.id and data.responseToEvent.card.name =="archery_attack"
+    end 
+  end,
+  on_cost = function() return true end,
+  on_use = function(self, event, target, player, data)
+    player:drawCards(1, self.name)
+  end,
+}
+local mouluanji = fk.CreateViewAsSkill{
+  name = "mouluanji",
+  anim_type = "offensive",
+  pattern = "archery_attack",
+  enabled_at_play = function(self, player)
+        return player:usedSkillTimes(self.name) == 0
+  end,
+  card_filter = function(self, to_select, selected)
+    if #selected == 1 then 
+      return Fk:currentRoom():getCardArea(to_select) ~= Player.Equip 
+    elseif #selected == 2 then
+      return false
+    end
+
+    return Fk:currentRoom():getCardArea(to_select) ~= Player.Equip
+  end,
+  view_as = function(self, cards)
+    if #cards ~= 2 then
+      return nil
+    end
+
+    local c = Fk:cloneCard("archery_attack")
+    c:addSubcards(cards)
+    return c
+  end,
+}
+
+mouluanji:addRelatedSkill(mouluanjiDraw)
+mouyuanshao:addSkill(mouluanji)
+mouyuanshao:addSkill(mouxueyi)
+
+Fk:loadTranslationTable{
+  ["mou__yuanshao"] = "谋袁绍",
+  ["mouluanji"] = "乱击",
+  ["#mou_luanji__Draw"] = "乱击",
+  [":mouluanji"] = "①出牌阶段限一次，你可以将两张手牌当做万箭齐发使用。；"..
+  "②当你使用的万箭齐发被【闪】响应时，你摸一张牌。<br/>",
+  ["mou__xueyi"] = "血裔",
+  ["#mou_xueyi__Max"] = "血裔",
+  [":mou__xueyi"] = "主公技，锁定技，①你的手牌上限+2X(X为场上其他群势力角色数)。；"..
+  "②当你使用牌指定其他群势力角色时，你摸一张牌。<br/>",
+}
+
 local moucaoren = General(extension, "mou__caoren", "wei", 4)
 moucaoren.shield = 1
 
