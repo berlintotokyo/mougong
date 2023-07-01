@@ -187,6 +187,60 @@ Fk:loadTranslationTable{
   "②当你使用牌指定其他群势力角色时，你摸一张牌。<br/>",
 }
 
+=======
+local mou__zhaxiang_trigger = fk.CreateTriggerSkill{
+  name = "#mou__zhaxiang_trigger",
+  mute = true,
+  frequency = Skill.Compulsory,
+  events = {fk.TargetSpecified},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player.phase == Player.Play and player:hasSkill("mou__zhaxiang") and data.card.type ~=Card.TypeEquip and player:getMark("mou__zhaxiang-phase") <= player:getLostHp()
+  end,
+  on_use = function(self, event, target, player, data)
+    data.disresponsive = true
+  end,
+  
+  refresh_events = {fk.CardUsing},
+  can_refresh = function(self, event, target, player, data)
+    return target == player and player:hasSkill("mou__zhaxiang", true) and player.phase == Player.Play
+  end,
+  on_refresh = function(self, event, target, player, data)
+    player.room:addPlayerMark(player, "mou__zhaxiang-phase", 1)
+  end,
+}
+local mou__zhaxiang_targetmod = fk.CreateTargetModSkill{
+  name = "#mou__zhaxiang_targetmod",
+  residue_func = function(self, player, skill, scope, card)
+    if card and player:hasSkill("mou__zhaxiang") and player.phase == Player.Play and player:getMark("mou__zhaxiang-phase") < player:getLostHp() then
+      return 999
+    end
+    return 0
+  end,
+  distance_limit_func =  function(self, player, skill, card)
+    if card and player:hasSkill("mou__zhaxiang") and player:getMark("mou__zhaxiang-phase") < player:getLostHp() and player.phase == Player.Play then
+      return 999
+    end
+  end,
+}
+mou__zhaxiang:addRelatedSkill(mou__zhaxiang_targetmod)
+mou__zhaxiang:addRelatedSkill(mou__zhaxiang_trigger)
+mouhuanggai:addSkill(mou__zhaxiang)
+Fk:loadTranslationTable{
+  ["mou__huanggai"] = "谋黄盖",
+  ["mou__kurou"] = "苦肉",
+  ["#mou__kurou_hujia"] = "苦肉",
+  [":mou__kurou"] = "①出牌阶段开始时，你可以将一张手牌交给一名其他角色，若如此做，你失去一点体力，若你交出的牌为【桃】或【酒】则改为两点。;②，当你失去一点体力值时，你获得两点护甲。",
+  ["mou__zhaxiang"] = "诈降",
+  [":mou__zhaxiang"] = "锁定技，①摸牌阶段，你的摸牌基数+X；②出牌阶段，你使用的前X张牌无距离和次数限制且无法响应。(X为你已损失的体力值)。",
+  ["#mou__kurou-give"] = "苦肉：你可以将一张手牌交给一名其他角色，若如此做，你失去一点体力，若你交出的牌为【桃】或【酒】则改为两点",
+
+  ["$mou__kurou1"] = "既不能破，不如依张子布之言，投降便罢！",
+  ["$mou__kurou2"] = "周瑜小儿！破曹不得，便欺吾三世老臣乎？",
+  ["$mou__zhaxiang1"] = "江东六郡之卒，怎敌丞相百万雄师！	",
+  ["$mou__zhaxiang2"] = "闻丞相虚心纳士，盖愿率众归降！",
+  ["~mou__huanggai"] = "哈哈哈哈，公瑾计成，老夫死也无憾了……",
+}
+>>>>>>> 4c7d113e522a311604130142cc42b6eae0c28b5d
 local moucaoren = General(extension, "mou__caoren", "wei", 4)
 moucaoren.shield = 1
 
@@ -396,7 +450,7 @@ local mouliegong = fk.CreateTriggerSkill{
       room:setPlayerMark(player, "mouliegongRecord", 0)
       room:setPlayerMark(player, "@mouliegongRecord", 0)
       for _, p in ipairs(room:getAlivePlayers()) do
-        room:setPlayerMark(p, "mouliegong", 0)
+        room:setPlayerMark(p, "mou__liegong", 0)
       end
     else
       local suit = data.card:getSuitString()
