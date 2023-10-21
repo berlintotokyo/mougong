@@ -357,7 +357,14 @@ local mou__shipo = fk.CreateTriggerSkill{
       if player.dead then break end
       local card = room:askForCard(to, 1, 1, false, self.name, true, ".", "#mou__shipo-give::"..player.id)
       if #card > 0 then
-        room:obtainCard(player, card[1], false, fk.ReasonGive)
+        local get = card[1]
+        room:obtainCard(player, get, false, fk.ReasonGive)
+        if room:getCardArea(get) == Card.PlayerHand and room:getCardOwner(get) == player then
+          local tos = room:askForChoosePlayers(player, table.map(room:getOtherPlayers(player), Util.IdMapper), 1, 1, "#mou__shipo-present:::"..Fk:getCardById(get):toLogString(), self.name, true)
+          if #tos > 0 then
+            room:obtainCard(tos[1], get, false, fk.ReasonGive)
+          end
+        end
       else
         room:damage { from = player, to = to, damage = 1, skillName = self.name }
       end
@@ -382,6 +389,7 @@ Fk:loadTranslationTable{
   ["mou__shipo_choice2"] = "所有判定区里有【兵粮寸断】的其他角色",
   ["#mou__shipo-choose"] = "选择“势迫”的目标",
   ["#mou__shipo-give"] = "势迫：你须交给%dest一张手牌，否则受到1点伤害",
+  ["#mou__shipo-present"] = "势迫：你可以将%arg交给一名其他角色",
 
   ["$mou__duanliang1"] = "常读兵法，终有良策也！",
   ["$mou__duanliang2"] = "烧敌粮草，救主于危急！",
