@@ -474,6 +474,7 @@ Fk:loadTranslationTable{
   ["$mou__fenwei2"] = "袭军挫阵，奋江东之威！",
   ["~mou__ganning"] = "蛮将休得猖狂！呃啊！",
 }
+
 local mou__lvmeng = General(extension, "mou__lvmeng", "wu", 4)
 local mou__keji = fk.CreateActiveSkill{
   name = "mou__keji",
@@ -625,4 +626,5 @@ Fk:loadTranslationTable{
   ["$duojing2"] = "复取荆州，尽在掌握！",
   ["~mou__lvmeng"] = "义封胆略过人，主公可任之……",
 }
+
 return extension
