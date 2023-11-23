@@ -82,13 +82,9 @@ local mou__xuanhuo = fk.CreateActiveSkill{
     return #selected == 0 and to_select ~= Self.id and Fk:currentRoom():getPlayerById(to_select):getMark("@@mou__xuanhuo") == 0
   end,
   on_use = function(self, room, effect)
-    local player = room:getPlayerById(effect.from)
     local to = room:getPlayerById(effect.tos[1])
     room:obtainCard(to, effect.cards[1], false, fk.ReasonGive)
     room:setPlayerMark(to, "@@mou__xuanhuo", 1)
-    local mark = U.getMark(player, "mou__xuanhuo_count")
-    mark[tostring(to.id)] = 5
-    room:setPlayerMark(player, "mou__xuanhuo_count", mark)
   end,
 }
 local mou__xuanhuo_delay = fk.CreateTriggerSkill{
@@ -100,9 +96,10 @@ local mou__xuanhuo_delay = fk.CreateTriggerSkill{
       local tos = {}
       local mark = U.getMark(player, "mou__xuanhuo_count")
       for _, move in ipairs(data) do
-        if move.to ~= nil and move.toArea == Card.PlayerHand and move.to ~= player.id then
+        if move.to and move.toArea == Card.PlayerHand and move.to ~= player.id then
           local to = player.room:getPlayerById(move.to)
-          if to.phase ~= Player.Draw and not to:isKongcheng() and to:getMark("@@mou__xuanhuo") > 0 and (mark[tostring(move.to)] or 0) > 0 then
+          if to.phase ~= Player.Draw and not to:isKongcheng() and to:getMark("@@mou__xuanhuo") > 0
+          and (mark[tostring(move.to)] or 0) < 5 then
             table.insertIfNeed(tos, move.to)
           end
         end
@@ -121,8 +118,8 @@ local mou__xuanhuo_delay = fk.CreateTriggerSkill{
       local to = room:getPlayerById(pid)
       local mark = U.getMark(player, "mou__xuanhuo_count")
       local count = mark[tostring(to.id)] or 0
-      if not to:isKongcheng() and count > 0 then
-        mark[tostring(to.id)] = count - 1
+      if not to:isKongcheng() and count < 5 then
+        mark[tostring(to.id)] = count + 1
         room:setPlayerMark(player, "mou__xuanhuo_count", mark)
         room:obtainCard(player, table.random(to:getCardIds("h")), false, fk.ReasonPrey)
       end
@@ -147,8 +144,8 @@ local mou__enyuan = fk.CreateTriggerSkill{
       if p:getMark("@@mou__xuanhuo") > 0 then
         room:setPlayerMark(p, "@@mou__xuanhuo", 0)
         local mark = U.getMark(player, "mou__xuanhuo_count")
-        local n = mark[tostring(p.id)] or 0
-        if n < 3 then
+        local count = mark[tostring(p.id)] or 0
+        if count >= 3 then
           player:broadcastSkillInvoke(self.name, 1)
           if not player:isNude() then
             local cards = room:askForCard(player, 3, 3, true, self.name, false, ".", "#mou__enyuan-give:"..p.id)
@@ -260,6 +257,107 @@ Fk:loadTranslationTable{
   ["$mou__biyue1"] = "薄酒醉红颜，广袂羞掩面。",
   ["$mou__biyue2"] = "芳草更芊芊，荷池映玉颜。",
   ["~mou__diaochan"] = "终不负阿父之托……",
+}
+
+local mou__chengong = General(extension, "mou__chengong", "qun", 3)
+local mou__mingce = fk.CreateActiveSkill{
+  name = "mou__mingce",
+  anim_type = "support",
+  card_num = 1,
+  target_num = 1,
+  can_use = function(self, player)
+    return player:usedSkillTimes(self.name, Player.HistoryPhase) == 0 and not player:isNude()
+  end,
+  card_filter = function(self, to_select, selected)
+    return #selected == 0
+  end,
+  target_filter = function(self, to_select, selected)
+    return #selected == 0 and to_select ~= Self.id
+  end,
+  on_use = function(self, room, effect)
+    local player = room:getPlayerById(effect.from)
+    local target = room:getPlayerById(effect.tos[1])
+    room:obtainCard(target, effect.cards[1], false, fk.ReasonGive)
+    if player.dead or target.dead then return end
+    if room:askForChoice(target, {"mou__mingce_losehp:"..player.id, "draw1"}, self.name) == "draw1" then
+      target:drawCards(1, self.name)
+    else
+      room:loseHp(target, 1, self.name)
+      if not player.dead then
+        player:drawCards(2, self.name)
+        room:addPlayerMark(player, "@mou__mingce")
+      end
+    end
+  end,
+}
+local mou__mingce_trigger = fk.CreateTriggerSkill{
+  name = "#mou__mingce_trigger",
+  events = {fk.EventPhaseStart},
+  main_skill = mou__mingce,
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:hasSkill(self) and player.phase == Player.Play and player:getMark("@mou__mingce") > 0
+  end,
+  on_cost = function(self, event, target, player, data)
+    local room = player.room
+    local tos = room:askForChoosePlayers(player, table.map(room:getOtherPlayers(player), Util.IdMapper), 1, 1, "#mou__mingce-choose:::"..player:getMark("@mou__mingce"), self.name, true)
+    if #tos > 0 then
+      self.cost_data = tos[1]
+      return true
+    end
+  end,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    player:broadcastSkillInvoke(mou__mingce.name)
+    local to = room:getPlayerById(self.cost_data)
+    room:damage { from = player, to = to, damage = player:getMark("@mou__mingce"), skillName = self.name }
+    room:setPlayerMark(player, "@mou__mingce", 0)
+  end,
+}
+mou__mingce:addRelatedSkill(mou__mingce_trigger)
+mou__chengong:addSkill(mou__mingce)
+local mou__zhichi = fk.CreateTriggerSkill{
+  name = "mou__zhichi",
+  anim_type = "defensive",
+  frequency = Skill.Compulsory,
+  events = {fk.Damaged},
+  on_use = function(self, event, target, player, data)
+    player.room:setPlayerMark(player, "@@mou__zhichi-turn", 1)
+  end,
+}
+local mou__zhichi_delay = fk.CreateTriggerSkill{
+  name = "#mou__zhichi_delay",
+  mute = true,
+  frequency = Skill.Compulsory,
+  events = {fk.DamageInflicted},
+  can_trigger = function(self, event, target, player, data)
+    return target == player and player:getMark("@@mou__zhichi-turn") > 0
+  end,
+  on_use = function(self, event, target, player, data)
+    player:broadcastSkillInvoke(mou__zhichi.name)
+    player.room:sendLog{ type = "#PreventDamageBySkill", from = player.id, arg = mou__zhichi.name }
+    return true
+  end,
+}
+mou__zhichi:addRelatedSkill(mou__zhichi_delay)
+mou__chengong:addSkill(mou__zhichi)
+Fk:loadTranslationTable{
+  ["mou__chengong"] = "陈宫",
+  ["mou__mingce"] = "明策",
+  [":mou__mingce"] = "①出牌阶段限一次，你可以交给一名其他角色一张牌，令其选择一项：1.失去1点体力，令你摸两张牌并获得1个“策”标记；2.摸一张牌。<br>②出牌阶段开始时，若你拥有“策”标记，你可以选择一名其他角色，对其造成X点伤害并移去所有“策”标记（X为你的“策”标记数）。",
+  ["mou__mingce_losehp"] = "你失去1点体力，令%src摸两张牌并获得“策”标记",
+  ["#mou__mingce-choose"] = "明策：移去所有“策”标记，对一名其他角色造成 %arg 点伤害",
+  ["@mou__mingce"] = "策",
+  ["#mou__mingce_trigger"] = "明策",
+  ["mou__zhichi"] = "智迟",
+  [":mou__zhichi"] = "锁定技，当你受到伤害后，防止本回合你受到的伤害。",
+  ["@@mou__zhichi-turn"] = "智迟",
+  ["#PreventDamageBySkill"] = "由于 %arg 的效果，%from 受到的伤害被防止",
+
+  ["$mou__mingce1"] = "行吾此计，可使将军化险为夷。",
+  ["$mou__mingce2"] = "分兵驻扎，可互为掎角之势。",
+  ["$mou__zhichi1"] = "哎！怪我智迟，竟少算一步。",
+  ["$mou__zhichi2"] = "将军勿急，我等可如此行事。",
+  ["~mou__chengong"] = "何必多言！宫唯求一死……",
 }
 
 local mou__lianhuan = fk.CreateActiveSkill{
