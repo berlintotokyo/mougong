@@ -4,6 +4,7 @@ extension.extensionName = "mougong"
 Fk:loadTranslationTable{
   ["mou_shi"] = "谋攻篇-识包",
 }
+local U = require "packages/utility/utility"
 local mou__tieji = fk.CreateTriggerSkill{
   name = "mou__tieji",
   anim_type = "offensive",
@@ -63,6 +64,125 @@ Fk:loadTranslationTable{
   ["$mou__tieji3"] = "敌军早有防备，先行扰阵疲敌！",
   ["$mou__tieji4"] = "全军速撤回营，以期再觅良机！",
   ["~mou__machao"] = "父兄妻儿具丧，吾有何面目活于世间……",
+}
+
+local mou__fazheng = General(extension, "mou__fazheng", "shu", 3)
+local mou__xuanhuo = fk.CreateActiveSkill{
+  name = "mou__xuanhuo",
+  anim_type = "control",
+  can_use = function(self, player)
+    return player:usedSkillTimes(self.name, Player.HistoryPhase) < 1
+  end,
+  card_num = 1,
+  card_filter = function (self, to_select, selected)
+    return #selected == 0
+  end,
+  target_num = 1,
+  target_filter = function(self, to_select, selected)
+    return #selected == 0 and to_select ~= Self.id and Fk:currentRoom():getPlayerById(to_select):getMark("@@mou__xuanhuo") == 0
+  end,
+  on_use = function(self, room, effect)
+    local player = room:getPlayerById(effect.from)
+    local to = room:getPlayerById(effect.tos[1])
+    room:obtainCard(to, effect.cards[1], false, fk.ReasonGive)
+    room:setPlayerMark(to, "@@mou__xuanhuo", 1)
+    local mark = U.getMark(player, "mou__xuanhuo_count")
+    mark[tostring(to.id)] = 5
+    room:setPlayerMark(player, "mou__xuanhuo_count", mark)
+  end,
+}
+local mou__xuanhuo_delay = fk.CreateTriggerSkill{
+  name = "#mou__xuanhuo_delay",
+  mute = true,
+  events = {fk.AfterCardsMove},
+  can_trigger = function(self, event, target, player, data)
+    if player:hasSkill(self) then
+      local tos = {}
+      local mark = U.getMark(player, "mou__xuanhuo_count")
+      for _, move in ipairs(data) do
+        if move.to ~= nil and move.toArea == Card.PlayerHand and move.to ~= player.id then
+          local to = player.room:getPlayerById(move.to)
+          if to.phase ~= Player.Draw and not to:isKongcheng() and to:getMark("@@mou__xuanhuo") > 0 and (mark[tostring(move.to)] or 0) > 0 then
+            table.insertIfNeed(tos, move.to)
+          end
+        end
+      end
+      if #tos > 0 then
+        self.cost_data = tos
+        return true
+      end
+    end
+  end,
+  on_cost = Util.TrueFunc,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    for _, pid in ipairs(self.cost_data) do
+      if player.dead then return end
+      local to = room:getPlayerById(pid)
+      local mark = U.getMark(player, "mou__xuanhuo_count")
+      local count = mark[tostring(to.id)] or 0
+      if not to:isKongcheng() and count > 0 then
+        mark[tostring(to.id)] = count - 1
+        room:setPlayerMark(player, "mou__xuanhuo_count", mark)
+        room:obtainCard(player, table.random(to:getCardIds("h")), false, fk.ReasonPrey)
+      end
+    end
+  end,
+}
+mou__xuanhuo:addRelatedSkill(mou__xuanhuo_delay)
+mou__fazheng:addSkill(mou__xuanhuo)
+local mou__enyuan = fk.CreateTriggerSkill{
+  name = "mou__enyuan",
+  mute = true,
+  frequency = Skill.Compulsory,
+  events = {fk.EventPhaseStart},
+  can_trigger = function(self, event, target, player, data)
+    return player:hasSkill(self) and target == player and player.phase == Player.Start
+    and table.find(player.room:getOtherPlayers(player), function(p) return p:getMark("@@mou__xuanhuo") > 0 end)
+  end,
+  on_use = function(self, event, target, player, data)
+    local room = player.room
+    room:notifySkillInvoked(player, self.name)
+    for _, p in ipairs(room:getOtherPlayers(player)) do
+      if p:getMark("@@mou__xuanhuo") > 0 then
+        room:setPlayerMark(p, "@@mou__xuanhuo", 0)
+        local mark = U.getMark(player, "mou__xuanhuo_count")
+        local n = mark[tostring(p.id)] or 0
+        if n < 3 then
+          player:broadcastSkillInvoke(self.name, 1)
+          if not player:isNude() then
+            local cards = room:askForCard(player, 3, 3, true, self.name, false, ".", "#mou__enyuan-give:"..p.id)
+            local dummy = Fk:cloneCard("dilu")
+            dummy:addSubcards(cards)
+            room:obtainCard(p, dummy, false, fk.ReasonGive)
+          end
+        else
+          player:broadcastSkillInvoke(self.name, 2)
+          room:loseHp(p, 1, self.name)
+          if not player.dead and player:isWounded() then
+            room:recover { num = 1, skillName = self.name, who = player , recoverBy = player}
+          end
+        end
+      end
+    end
+    room:setPlayerMark(player, "mou__xuanhuo_count", 0)
+  end,
+}
+mou__fazheng:addSkill(mou__enyuan)
+Fk:loadTranslationTable{
+  ["mou__fazheng"] = "谋法正",
+  ["mou__xuanhuo"] = "眩惑",
+  [":mou__xuanhuo"] = "出牌阶段限一次，你可以交给一名没有“眩”标记的其他角色一张牌并令其获得“眩”标记。有“眩”标记的角色于摸牌阶段外获得牌时，你随机获得其一张手牌（每个“眩”标记最多令你获得五张牌）。",
+  ["@@mou__xuanhuo"] = "眩",
+  ["mou__enyuan"] = "恩怨",
+  [":mou__enyuan"] = "锁定技，准备阶段，若有“眩”标记的角色自其获得“眩”标记开始你获得其的牌数：不小于3，你移除其“眩”标记，然后交给其三张牌；小于3，其移除“眩”标记并失去1点体力，然后你回复1点体力。",
+  ["#mou__enyuan-give"] = "恩怨：交给 %src 三张牌",
+  
+  ["$mou__xuanhuo1"] = "虚名虽然无用，可沽万人之心。",
+  ["$mou__xuanhuo2"] = "效金台碣馆之事，布礼贤仁德之名。",
+  ["$mou__enyuan1"] = "恩如泰山，当还以东海。",
+  ["$mou__enyuan2"] = "汝既负我，哼哼，休怪军法无情！",
+  ["~mou__fazheng"] = "蜀翼双折，吾主王业，就靠孔明了……",
 }
 
 local mou__lijian = fk.CreateActiveSkill{
