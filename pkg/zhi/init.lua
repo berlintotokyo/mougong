@@ -119,6 +119,14 @@ Fk:loadTranslationTable{
   ["~mou__zhangjiao"] = "只叹未能覆汉，徒失天时……",
 }
 
+General:new(extension, "mou__liubiao", "qun", 3):addSkills { "mou__zishou", "mou__zongshi" }
+Fk:loadTranslationTable{
+  ["mou__liubiao"] = "谋刘表",
+  ["#mou__liubiao"] = "跨蹈汉南",
+
+  ["~mou__liubiao"] = "我死之后，只望荆州仍然安定。",
+}
+
 General:new(extension, "mou__jiaxu", "qun", 3):addSkills {
   "mou__wansha",
   "mou__weimu",
