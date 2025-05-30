@@ -210,6 +210,7 @@ mouRende:addEffect(fk.AskForCardResponse, {
     ---@type string
     local skillName = mouRende.name
     local room = player.room
+    local names = event:getCostData(self)
     names = table.filter(names, function (c_name)
       return not player:prohibitResponse(Fk:cloneCard(c_name))
     end)
@@ -220,7 +221,10 @@ mouRende:addEffect(fk.AskForCardResponse, {
     room:setPlayerMark(player, "mou__rende_vs-turn", 1)
     local card = Fk:cloneCard(name)
     card.skillName = skillName
-    data.result = card
+    data.result = {
+      from = player,
+      card = card,
+    }
     return true
   end
 })
