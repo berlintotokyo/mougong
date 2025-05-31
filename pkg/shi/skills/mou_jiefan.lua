@@ -63,7 +63,7 @@ mouJiefan:addEffect(fk.Deathed, {
       target ~= player and
       data.damage and
       data.damage.from == player and
-      table.contains(player:getTableMark(MarkEnum.InvalidSkills), "mou__jiefan")
+      player:getTableMark(MarkEnum.InvalidSkills)["mou__jiefan"]
   end,
   on_refresh = function(self, event, target, player, data)
     player.room:validateSkill(player, "mou__jiefan")
