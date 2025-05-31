@@ -142,7 +142,7 @@ mouWusheng:addEffect("prohibit", {
   is_prohibited = function(self, from, to, card)
     local usedTimes = to:getMark("@mou__wusheng-phase")
     return
-      from:getMark("mou__wusheng_from-phase") > 0 and
+      from and from:getMark("mou__wusheng_from-phase") > 0 and
       card and
       card.trueName == "slash" and
       type(usedTimes) == "number" and

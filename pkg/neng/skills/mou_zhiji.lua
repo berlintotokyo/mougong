@@ -74,6 +74,7 @@ mouZhiji:addEffect(fk.Death, {
 
 mouZhiji:addEffect("prohibit", {
   is_prohibited = function(self, from, to)
+    if not from then return false end
     local mark = from:getTableMark("@@mou__zhiji")
     return #mark > 0 and from ~= to and not table.contains(mark, to.id)
   end,
