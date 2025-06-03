@@ -110,4 +110,14 @@ Fk:loadTranslationTable{
   ["~mou__zhangliao"] = "陛下亲临问疾，臣诚惶诚恐……",
 }
 
+General:new(extension, "mou__lvbu", "qun", 4):addSkills { "mou__wushuang", "mou__liyu" }
+Fk:loadTranslationTable{
+  ["mou__lvbu"] = "谋吕布",
+  ["#mou__lvbu"] = "宇内无双",
+  -- ["illustrator:mou__lvbu"] = "",
+
+  ["~mou__lvbu"] = "布为阶下囚，兄为殿上客，何不一言相救？",
+  ["!mou__lvbu"] = "哈哈哈哈，貂蝉、天下皆我所有。",
+}
+
 return extension
