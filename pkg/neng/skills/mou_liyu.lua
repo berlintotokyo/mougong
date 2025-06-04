@@ -27,6 +27,7 @@ mouLiyu:addEffect(fk.Damage, {
       target == player and
       player:hasSkill(mouLiyu.name) and
       data.to ~= player and
+      data.card and
       data.card.trueName == "slash" and
       not data.to:isAllNude() and
       data.to:isAlive()
