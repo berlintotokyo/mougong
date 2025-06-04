@@ -14,8 +14,6 @@ Fk:loadTranslationTable{
   ["$mou__longdan2"] = "龙驹染碧血，银枪照丹心！",
 }
 
-local U = require "packages/utility/utility"
-
 local longdanLimitation = 3
 
 local getLongdanTimes = function (player)
@@ -53,7 +51,7 @@ mouLongdan:addEffect("viewas", {
     local all_names = player:getMark("@@mou__jizhu") == 0 and { "slash", "jink" } or Fk:getAllCardNames("b")
     local names = player:getViewAsCardNames(mouLongdan.name, all_names)
     if #names == 0 then return end
-    return U.CardNameBox { choices = names, all_choices = all_names }
+    return UI.CardNameBox { choices = names, all_choices = all_names }
   end,
   card_filter = function(self, player, to_select, selected)
     if #selected ~= 0 or not self.interaction.data then return false end
