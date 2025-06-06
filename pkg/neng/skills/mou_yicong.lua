@@ -13,7 +13,7 @@ Fk:loadTranslationTable{
   ["mou__yicong_defensive"] = "本轮其他角色至你距离+1",
   ["@@mou__yicong_def-round"] = "义从 +1",
   ["@@mou__yicong_off-round"] = "义从 -1",
-  ["mou__yicong_hu&"] = "扈",
+  ["mou__yicong_hu"] = "扈",
 
   ["$mou__yicong1"] = "尔等性命，皆在吾甲骑之间。",
   ["$mou__yicong2"] = "围以疲敌，不做无谓之战。",
@@ -67,14 +67,14 @@ mouYicong:addEffect(fk.RoundStart, {
       1
     )
 
-    num = math.min(4 - #player:getPile("mou__yicong_hu&"), num)
+    num = math.min(4 - #player:getPile("mou__yicong_hu"), num)
     if num < 1 then
       return false
     end
 
     local ids = room:getCardsFromPileByRule(isDefensive and "jink" or "slash", num)
     if #ids > 0 then
-      player:addToPile("mou__yicong_hu&", ids, true, mouYicong.name)
+      player:addToPile("mou__yicong_hu", ids, true, mouYicong.name)
     end
   end,
 })
@@ -86,6 +86,14 @@ mouYicong:addEffect("distance", {
     end
     if to:getMark("@@mou__yicong_def-round") > 0 then
       return 1
+    end
+  end,
+})
+
+mouYicong:addEffect("filter", {
+  handly_cards = function (self, player)
+    if player:hasSkill(mouYicong.name) then
+      return player:getPile("mou__yicong_hu")
     end
   end,
 })
