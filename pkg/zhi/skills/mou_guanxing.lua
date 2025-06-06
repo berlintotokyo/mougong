@@ -78,6 +78,14 @@ mouGuanxing:addEffect(fk.EventPhaseStart, {
   end,
 })
 
+mouGuanxing:addEffect("filter", {
+  handly_cards = function (self, player)
+    if player:hasSkill(mouGuanxing.name) then
+      return player:getPile("mou__guanxing_star")
+    end
+  end,
+})
+
 mouGuanxing:addLoseEffect(function (self, player)
   player.room:setPlayerMark(player, "mou__guanxing_times", 0)
 end)
