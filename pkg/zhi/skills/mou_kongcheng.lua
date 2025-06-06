@@ -22,10 +22,10 @@ mouKongcheng:addEffect(fk.DamageInflicted, {
     local skillName = mouKongcheng.name
     local room = player.room
     player:broadcastSkillInvoke(skillName)
-    if #player:getPile("$mou__guanxing&") > 0 then
+    if #player:getPile("mou__guanxing_star") > 0 then
       room:notifySkillInvoked(player, skillName, "defensive")
-      local pattern = ".|1~"..(#player:getPile("$mou__guanxing&") - 1)
-      if #player:getPile("$mou__guanxing&") < 2 then
+      local pattern = ".|1~"..(#player:getPile("mou__guanxing_star") - 1)
+      if #player:getPile("mou__guanxing_star") < 2 then
         pattern = "FuckYoka"
       end
       local judge = {
@@ -34,7 +34,7 @@ mouKongcheng:addEffect(fk.DamageInflicted, {
         pattern = pattern,
       }
       room:judge(judge)
-      if judge.card.number < #player:getPile("$mou__guanxing&") then
+      if judge.card.number < #player:getPile("mou__guanxing_star") then
         data:changeDamage(-1)
       end
     else
