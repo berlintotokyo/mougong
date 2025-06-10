@@ -121,7 +121,7 @@ mouLiyu:addEffect(fk.Damage, {
           from = player,
           tos = tos,
           card = duel,
-          extra_use = false,
+          extraUse = false,
         }
       elseif not victim:hasSkill("wushuang", true) then
         player:broadcastSkillInvoke(skillName, 5)
