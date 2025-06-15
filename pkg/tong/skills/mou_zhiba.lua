@@ -20,25 +20,27 @@ mouZhiba:addEffect(fk.EnterDying, {
       target == player and
       player:hasSkill(mouZhiba.name) and
       player:usedSkillTimes(mouZhiba.name, Player.HistoryGame) == 0 and
-      not table.every(player.room.alive_players, function(p) return p == player or p.kingdom ~= "wu" end)
+      #table.filter(player.room.alive_players, function(p) return p.kingdom == "wu" end) > 1
   end,
   on_use = function(self, event, target, player, data)
     ---@type string
     local skillName = mouZhiba.name
     local room = player.room
     local targets = {}
-    for _, p in ipairs(room.alive_players) do
-      if p.kingdom == "wu" and p ~= player then
+    for _, p in ipairs(room:getAlivePlayers()) do
+      if p.kingdom == "wu" then
         table.insert(targets, p)
       end
     end
-    if #targets == 0 then return false end
+    if #targets < 2 then return false end
     room:recover{
       who = player,
-      num = #targets,
+      num = #targets - 1,
       recoverBy = player,
       skillName = skillName
     }
+
+    table.removeOne(targets, player)
     for _, p in ipairs(targets) do
       if not p.dead then
         room:damage{
