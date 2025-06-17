@@ -32,7 +32,7 @@ mouQiaomeng:addEffect(fk.Damage, {
       table.insert(choices, 1, "mou__qiaomeng_discard::" .. data.to.id)
     end
 
-    local choice = room:askToChoice(player, { choices = choices, skill_name = mouQiaomeng.name, prompt = "#mou__qiaomeng-choose" })
+    local choice = room:askToChoice(player, { choices = choices, skill_name = mouQiaomeng.name })
     if choice == "Cancel" then
       return false
     end
