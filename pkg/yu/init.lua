@@ -89,11 +89,10 @@ Fk:loadTranslationTable{
   ["~mou__luxun"] = "清玉岂容有污，今唯以死自证！",
 }
 
---General:new(extension, "mou__guohuai", "wei", 4):addSkills { "mou__jingce" }
+General:new(extension, "mou__guohuai", "wei", 4):addSkills { "mou__jingce" }
 Fk:loadTranslationTable{
   ["mou__guohuai"] = "谋郭淮",
   ["#mou__guohuai"] = "垂问秦雍",
-  --["illustrator:mou__guohuai"] = "",
 
   ["~mou__guohuai"] = "五子哀母，不惜其身，淮又安能坐视。",
 }
