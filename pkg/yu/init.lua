@@ -94,6 +94,7 @@ Fk:loadTranslationTable{
   ["mou__guohuai"] = "谋郭淮",
   ["#mou__guohuai"] = "垂问秦雍",
 
+  ["!mou__guohuai"] = "哈哈哈哈，此功当与众将共享。",
   ["~mou__guohuai"] = "五子哀母，不惜其身，淮又安能坐视。",
 }
 

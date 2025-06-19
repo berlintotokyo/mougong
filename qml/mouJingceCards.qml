@@ -7,8 +7,7 @@ import Fk.RoomElement
 ColumnLayout {
   id: root
   anchors.fill: parent
-  property var extra_data: ({ name: "", data: {}})
-  property var cards: []
+  property var extra_data: ({ name: "", data: {} })
   signal finish()
 
   BigGlowText {
@@ -31,20 +30,20 @@ ColumnLayout {
     delegate: CardItem {
       id: cardItem
       autoBack: false
-      selectable: extra_data.data[1] - 1 === index
       Component.onCompleted: {
-        let data = {}
-        data.cid = 0;
-        data.name = modelData;
-        data.suit = '';
-        data.number = 0;
-        data.color = '';
+        const data = lcall("GetCardData", modelData.card);
+        let owner;
+        if (modelData.owner) {
+          const photo = roomScene.getPhoto(modelData.owner);
+          const { general, seat } = photo;
+          owner = general == "anjiang" ? "seat#" + seat : general;
+        } else {
+          owner = "#nobody";
+        }
+
+        data.mark = [{ k: "@predict_to", v: luatr(owner) }];
         setData(data);
       }
     }
-  }
-
-  function loadData() {
-    const data = lcall("GetCardData", cid);
   }
 }
