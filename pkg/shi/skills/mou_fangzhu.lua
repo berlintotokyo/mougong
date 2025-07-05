@@ -141,7 +141,9 @@ mouFangzhu:addEffect("prohibit", {
 
 mouFangzhu:addEffect("invalidity", {
   invalidity_func = function(self, from, skill)
-    return from:getMark("@@mou__fangzhu_skill_nullified") > 0 and skill:isPlayerSkill(from)
+    return
+      from:getMark("@@mou__fangzhu_skill_nullified") > 0 and
+      (skill:isPlayerSkill(from) or (skill:getSkeleton() and skill:getSkeleton().mode_skill))
   end
 })
 
