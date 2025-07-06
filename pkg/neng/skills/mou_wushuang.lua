@@ -27,10 +27,11 @@ mouWushuang:addEffect(fk.DamageCaused, {
       not (
         target == player and
         player:hasSkill(mouWushuang.name) and
-        data.by_user and
         data.card and
         table.contains({ "slash", "duel" }, data.card.trueName) and
-        player:usedEffectTimes(self.name) == 0
+        player:usedEffectTimes(self.name) == 0 and
+        not data.chain and
+        player.room.logic:damageByCardEffect(false)
       )
     then
       return false
@@ -45,8 +46,11 @@ mouWushuang:addEffect(fk.DamageCaused, {
         end)
       elseif effectData.card.trueName == "duel" then
         return #player.room.logic:getEventsByRule(GameEvent.RespondCard, 1, function(e)
-          local reponseData = e.data
-          return reponseData.card.trueName == "slash" and reponseData.responseToEvent == effectData
+          local responseData = e.data
+          return
+            responseData.card.trueName == "slash" and
+            responseData.responseToEvent == effectData and
+            responseData.from == data.to
         end, nil, Player.HistoryTurn) == 0
       end
     end
