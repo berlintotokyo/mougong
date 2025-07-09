@@ -43,11 +43,7 @@ mouJianxiong:addEffect(fk.Damaged, {
   can_trigger = function(self, event, target, player, data)
     return
       target == player and
-      player:hasSkill(mouJianxiong.name) and
-      (
-        (data.card and player.room:getCardArea(data.card) == Card.Processing) or
-        player:getMark("@mou__jianxiong") == 0
-      )
+      player:hasSkill(mouJianxiong.name)
   end,
   on_use = function(self, event, target, player, data)
     ---@type string
