@@ -50,7 +50,7 @@ mouTianxiang:addEffect("active", {
   end,
 })
 
-mouTianxiang:addEffect(fk.DamageInflicted, {
+mouTianxiang:addEffect(fk.DetermineDamageInflicted, {
   can_trigger = function(self, event, target, player, data)
     return
       player:hasSkill(mouTianxiang.name) and

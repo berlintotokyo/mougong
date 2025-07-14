@@ -26,7 +26,7 @@ Fk:addQmlMark{
   end,
 }
 
-mouYijue:addEffect(fk.DamageInflicted, {
+mouYijue:addEffect(fk.DetermineDamageInflicted, {
   anim_type = "negative",
   can_trigger = function(self, event, target, player, data)
     return
