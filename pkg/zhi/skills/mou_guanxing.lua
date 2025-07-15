@@ -1,5 +1,6 @@
 local mouGuanxing = fk.CreateSkill({
   name = "mou__guanxing",
+  derived_piles = "mou__guanxing_star",
 })
 
 Fk:loadTranslationTable{
@@ -14,7 +15,6 @@ Fk:loadTranslationTable{
 }
 
 mouGuanxing:addEffect(fk.EventPhaseStart, {
-  derived_piles = "mou__guanxing_star",
   can_trigger = function(self, event, target, player, data)
     if target == player and player:hasSkill(self) then
       if player.phase == Player.Start then
