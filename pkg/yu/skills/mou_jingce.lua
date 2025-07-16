@@ -29,9 +29,18 @@ Fk:addQmlMark{
   name = "mou__jingce_cards",
   qml_path = function(name, value, p)
     if Self == p then
-      return "packages/mougong/qml/mouJingceCards"
+      return "packages/utility/qml/ViewPile"
     end
     return ""
+  end,
+  qml_data = function(name, value, p)
+    return table.map(value, function (predict)
+      local toGain = Fk:currentRoom():getPlayerById(predict.owner)
+      toGain = toGain and
+        Fk:translate(toGain.general == "anjiang" and "seat#" .. tostring(toGain.seat) or toGain.general) or
+        Fk:translate("#nobody")
+      return { cid = predict.card, mark = {{ k = "@predict_to", v = toGain}}}
+    end)
   end,
   how_to_show = function(name, value, p)
     if type(value) ~= "table" then return " " end
