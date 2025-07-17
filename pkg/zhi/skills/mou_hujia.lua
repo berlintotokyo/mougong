@@ -13,7 +13,7 @@ Fk:loadTranslationTable{
   ["$mou__hujia2"] = "壮士八百，足护卫吾身！",
 }
 
-mouHujia:addEffect(fk.DamageInflicted, {
+mouHujia:addEffect(fk.DetermineDamageInflicted, {
   anim_type = "defensive",
   can_trigger = function(self, event, target, player, data)
     return player:hasSkill(mouHujia.name) and target == player and player:usedSkillTimes(mouHujia.name, Player.HistoryRound) == 0

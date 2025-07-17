@@ -20,7 +20,7 @@ mouZhichi:addEffect(fk.Damaged, {
   end,
 })
 
-mouZhichi:addEffect(fk.DamageInflicted, {
+mouZhichi:addEffect(fk.DetermineDamageInflicted, {
   is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
     return target == player and player:getMark("@@mou__zhichi-turn") > 0

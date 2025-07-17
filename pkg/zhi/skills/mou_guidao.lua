@@ -42,7 +42,7 @@ mouGuidao:addEffect(fk.Damaged, {
   end,
 })
 
-mouGuidao:addEffect(fk.DamageInflicted, {
+mouGuidao:addEffect(fk.DetermineDamageInflicted, {
   anim_type = "defensive",
   can_trigger = function(self, event, target, player, data)
     return player:hasSkill(mouGuidao.name) and target == player and player:getMark("@daobing") >= 2
