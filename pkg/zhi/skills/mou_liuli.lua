@@ -19,7 +19,7 @@ Fk:loadTranslationTable{
 mouLiuli:addEffect(fk.TargetConfirming, {
   anim_type = "defensive",
   can_trigger = function(self, event, target, player, data)
-    local ret = target == player and player:hasSkill(mouLiuli.name) and data.card.trueName == "slash"
+    local ret = target == player and player:hasSkill(mouLiuli.name) and data.card.trueName == "slash" and not data.cancelled
     if ret then
       for _, p in ipairs(player.room.alive_players) do
         if p ~= player and p ~= data.from and player:inMyAttackRange(p) and not data.from:isProhibited(p, data.card) then
@@ -68,8 +68,9 @@ mouLiuli:addEffect(fk.TargetConfirming, {
     room:doIndicate(player.id, { to })
     room:throwCard(costData[2], skillName, player, player)
 
-    data:cancelTarget(player)
-    data:addTarget(to)
+    if data:cancelCurrentTarget() then
+      data:addTarget(to)
+    end
 
     if Fk:getCardById(costData[2]).suit == Card.Heart and player:getMark("mou__liuli-turn") == 0 then
       local targets = {}

@@ -22,10 +22,11 @@ mouWeimu:addEffect(fk.TargetConfirming, {
       player:hasSkill(mouWeimu.name) and
       target == player and
       data.card.type == Card.TypeTrick and
-      data.card.color == Card.Black
+      data.card.color == Card.Black and
+      not data.cancelled
   end,
   on_use = function(self, event, target, player, data)
-    data:cancelTarget(player)
+    data:cancelCurrentTarget()
   end,
 })
 

@@ -63,7 +63,8 @@ mouFenwei:addEffect("active", {
 mouFenwei:addEffect(fk.TargetConfirming, {
   anim_type = "defensive",
   can_trigger = function(self, event, target, player, data)
-    return player:hasSkill(mouFenwei.name) and data.card.type == Card.TypeTrick and #target:getPile("@mou__fenwei") > 0
+    return data.card.type == Card.TypeTrick and not data.cancelled and
+      player:hasSkill(mouFenwei.name) and #target:getPile("@mou__fenwei") > 0
   end,
   on_cost = Util.TrueFunc,
   on_use = function(self, event, target, player, data)
@@ -87,7 +88,7 @@ mouFenwei:addEffect(fk.TargetConfirming, {
         toArea = Card.DiscardPile,
         moveReason = fk.ReasonPutIntoDiscardPile,
       })
-      data:cancelTarget(target)
+      data:cancelCurrentTarget()
     end
   end,
 })

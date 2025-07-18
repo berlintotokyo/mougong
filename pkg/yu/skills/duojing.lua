@@ -4,14 +4,14 @@ local duojing = fk.CreateSkill({
 
 Fk:loadTranslationTable{
   ["duojing"] = "夺荆",
-  [":duojing"] = "当你使用【杀】指定一名角色为目标时，你可以失去1点护甲，令此【杀】无视该角色的防具，然后你获得该角色的一张手牌，本阶段你使用【杀】的次数上限+1。",
+  [":duojing"] = "当你使用【杀】指定一名角色为目标后，你可以失去1点护甲，令此【杀】无视该角色的防具，然后你获得该角色的一张手牌，本阶段你使用【杀】的次数上限+1。",
   ["#duojing-invoke"] = "夺荆:失去1点护甲，令此【杀】无视%src的防具，获得%src一张手牌，本阶段用【杀】次数+1",
 
   ["$duojing1"] = "快舟轻甲，速袭其后！",
   ["$duojing2"] = "复取荆州，尽在掌握！",
 }
 
-duojing:addEffect(fk.TargetSpecifying, {
+duojing:addEffect(fk.TargetSpecified, {
   anim_type = "offensive",
   can_trigger = function(self, event, target, player, data)
     return target == player and player:hasSkill(duojing.name) and data.card.trueName == "slash" and player.shield > 0

@@ -58,11 +58,11 @@ mouYijue:addEffect(fk.DetermineDamageInflicted, {
 mouYijue:addEffect(fk.TargetSpecifying, {
   mute = true,
   can_trigger = function(self, event, target, player, data)
-    return target == player and data.to:getMark("mou__yijue-turn") == player.id
+    return target == player and data.to:getMark("mou__yijue-turn") == player.id and not data.cancelled
   end,
   on_cost = Util.TrueFunc,
   on_use = function(self, event, target, player, data)
-    data:cancelTarget(data.to)
+    data:cancelCurrentTarget()
   end,
 })
 
