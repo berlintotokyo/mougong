@@ -4,7 +4,7 @@ local mouQiaomeng = fk.CreateSkill({
 
 Fk:loadTranslationTable{
   ["mou__qiaomeng"] = "趫猛",
-  [":mou__qiaomeng"] = "当你使用【杀】对一名角色造成伤害后，你可以选择一项：1.弃置其区域内的一张牌，然后你摸一张牌；" ..
+  [":mou__qiaomeng"] = "当你使用【杀】对一名角色造成伤害后，若你拥有技能“义从”，你可以选择一项：1.弃置其区域内的一张牌并摸一张牌；" ..
   "2.获得3点蓄力点。",
   ["mou__qiaomeng_discard"] = "弃置%dest区域内的一张牌且你摸一张牌",
   ["mou__qiaomeng_gain"] = "获得3点蓄力点",
@@ -27,10 +27,7 @@ mouQiaomeng:addEffect(fk.Damage, {
   end,
   on_cost = function (self, event, target, player, data)
     local room = player.room
-    local choices = { "mou__qiaomeng_gain", "Cancel" }
-    if data.to:isAlive() and not data.to:isAllNude() then
-      table.insert(choices, 1, "mou__qiaomeng_discard::" .. data.to.id)
-    end
+    local choices = { "mou__qiaomeng_discard::" .. data.to.id, "mou__qiaomeng_gain", "Cancel" }
 
     local choice = room:askToChoice(player, { choices = choices, skill_name = mouQiaomeng.name })
     if choice == "Cancel" then
@@ -48,8 +45,8 @@ mouQiaomeng:addEffect(fk.Damage, {
       if data.to:isAlive() and not data.to:isAllNude() then
         local id = room:askToChooseCard(player, { target = data.to, flag = "hej", skill_name = skillName })
         room:throwCard(id, skillName, data.to, player)
-        player:drawCards(1, skillName)
       end
+      player:drawCards(1, skillName)
     else
       U.skillCharged(player, 3)
     end
