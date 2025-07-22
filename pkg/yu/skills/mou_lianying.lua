@@ -1,11 +1,21 @@
 local mouLianying = fk.CreateSkill({
   name = "mou__lianying",
+  dynamic_desc = function (self, player, lang)
+    if Fk:currentRoom():isGameMode("1v2_mode") then
+      return "mou__lianying_1v2"
+    else
+      return "mou__lianying_not_1v2"
+    end
+  end,
 })
 
 Fk:loadTranslationTable{
   ["mou__lianying"] = "连营",
   [":mou__lianying"] = "其他角色的回合结束时，你可以观看牌堆顶X张牌，然后将这些牌分配给任意角色" ..
   "（X为你本回合失去过的牌数，若为斗地主模式则+1，且至多为5）。",
+
+  [":mou__lianying_1v2"] = "其他角色的回合结束时，你可以观看牌堆顶X张牌，然后将这些牌分配给任意角色（X为你本回合失去过的牌数+1，且至多为5）。",
+  [":mou__lianying_not_1v2"] = "其他角色的回合结束时，你可以观看牌堆顶X张牌，然后将这些牌分配给任意角色（X为你本回合失去过的牌数，且至多为5）。",
 
   ["$mou__lianying1"] = "蜀营连绵百里，正待吾燎原一炬！",
   ["$mou__lianying2"] = "蜀军虚实已知，吾等不日便破也！",

@@ -1,12 +1,24 @@
 local mouHongyuan = fk.CreateSkill({
   name = "mou__hongyuan",
   tags = { Skill.Charge },
+  dynamic_desc = function (self, player, lang)
+    if Fk:currentRoom():isGameMode("role_mode") then
+      return "mou__hongyuan_role"
+    else
+      return "mou__hongyuan_not_role"
+    end
+  end,
 })
 
 Fk:loadTranslationTable{
   ["mou__hongyuan"] = "弘援",
   [":mou__hongyuan"] = "蓄力技（1/3），<br>①当你一次性获得至少两张牌时，你可以消耗1点“蓄力”点令至多两名角色各摸一张牌。"..
   "<br>②当一名其他角色一次性失去至少两张牌时，你可以消耗1点“蓄力”点令其摸两张牌（若为身份模式，则改为摸一张牌）。",
+
+  [":mou__hongyuan_role"] = "蓄力技（1/3），<br>①当你一次性获得至少两张牌时，你可以消耗1点“蓄力”点令至多两名角色各摸一张牌。"..
+  "<br>②当一名其他角色一次性失去至少两张牌时，你可以消耗1点“蓄力”点令其摸一张牌。",
+  [":mou__hongyuan_not_role"] = "蓄力技（1/3），<br>①当你一次性获得至少两张牌时，你可以消耗1点“蓄力”点令至多两名角色各摸一张牌。"..
+  "<br>②当一名其他角色一次性失去至少两张牌时，你可以消耗1点“蓄力”点令其摸两张牌。",
 
   ["#mou__hongyuan-choose"] = "弘援：你可以消耗1点“蓄力”点，令至多两名角色各摸一张牌",
   ["#mou__hongyuan-invoke"] = "弘援：你可以消耗1点“蓄力”点，令 %src 摸%arg张牌",
