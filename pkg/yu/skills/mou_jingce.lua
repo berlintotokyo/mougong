@@ -39,7 +39,7 @@ Fk:addQmlMark{
       toGain = toGain and
         Fk:translate(toGain.general == "anjiang" and "seat#" .. tostring(toGain.seat) or toGain.general) or
         Fk:translate("#nobody")
-      return { cid = predict.card, mark = {{ k = "@predict_to", v = toGain}}}
+      return { cid = predict.card, mark = {{ k = "@predict_to", v = toGain}}, markVisible = true }
     end)
   end,
   how_to_show = function(name, value, p)
