@@ -30,8 +30,7 @@ mouWushuang:addEffect(fk.DamageCaused, {
         data.card and
         table.contains({ "slash", "duel" }, data.card.trueName) and
         player:usedEffectTimes(self.name) == 0 and
-        not data.chain and
-        player.room.logic:damageByCardEffect(false)
+        data.by_user
       )
     then
       return false
