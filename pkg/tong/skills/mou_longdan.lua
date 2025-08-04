@@ -53,6 +53,27 @@ mouLongdan:addEffect("viewas", {
     if #names == 0 then return end
     return UI.CardNameBox { choices = names, all_choices = all_names }
   end,
+  filter_pattern = function (self, player, card_name)
+    if player:getMark("@@mou__jizhu") == 0 then
+      local pat = {
+        max_num = 1,
+        min_num = 1,
+        pattern = "slash,jink",
+      }
+      if card_name == "slash" then
+        pat.pattern = "jink"
+      elseif card_name == "jink" then
+        pat.pattern = "slash"
+      end
+      return pat
+    else
+      return {
+        max_num = 1,
+        min_num = 1,
+        pattern = ".|.|.|.|.|basic",
+      }
+    end
+  end,
   card_filter = function(self, player, to_select, selected)
     if #selected ~= 0 or not self.interaction.data then return false end
     local card = Fk:getCardById(to_select)

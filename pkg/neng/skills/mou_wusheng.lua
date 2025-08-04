@@ -22,12 +22,11 @@ mouWusheng:addEffect("viewas", {
   card_num = 1,
   prompt = "#mou__wusheng",
   handly_pile = true,
-  card_filter = function(self, player, to_select, selected)
-    if #selected == 1 or not table.contains(player:getHandlyIds(true), to_select) then return false end
-    local c = Fk:cloneCard("slash")
-    return (Fk.currentResponsePattern == nil and player:canUse(c)) or
-      (Fk.currentResponsePattern and Exppattern:Parse(Fk.currentResponsePattern):match(c))
-  end,
+  filter_pattern = {
+    min_num = 1,
+    max_num = 1,
+    pattern = ".|.|.|^equip",
+  },
   interaction = function(self, player)
     local allCardNames = {}
     for _, id in ipairs(Fk:getAllCardIds()) do

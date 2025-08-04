@@ -19,18 +19,20 @@ mouLuanji:addEffect("viewas", {
   pattern = "archery_attack",
   prompt = "#mou__luanji-viewas",
   handly_pile = true,
-  enabled_at_play = function(self, player)
-    return player:usedEffectTimes(self.name, Player.HistoryPhase) == 0
-  end,
-  card_filter = function(self, player, to_select, selected)
-    return #selected < 2 and table.contains(player:getHandlyIds(), to_select)
-  end,
+  filter_pattern = {
+    min_num = 2,
+    max_num = 2,
+    pattern = ".|.|.|^equip",
+  },
   view_as = function(self, player, cards)
     if #cards == 2 then
       local archery_attack = Fk:cloneCard("archery_attack")
       archery_attack:addSubcards(cards)
       return archery_attack
     end
+  end,
+  enabled_at_play = function(self, player)
+    return player:usedEffectTimes(self.name, Player.HistoryPhase) == 0
   end,
 })
 

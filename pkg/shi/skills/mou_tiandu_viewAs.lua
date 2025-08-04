@@ -10,7 +10,7 @@ Fk:loadTranslationTable{
 mouTianduViewAs:addEffect("viewas", {
   interaction = function(self, player)
     local all_names = Fk:getAllCardNames("t")
-    local names = player:getViewAsCardNames("mou__tiandu", all_names)
+    local names = player:getViewAsCardNames("mou__tiandu", all_names, {})
     if #names > 0 then
       return UI.CardNameBox { choices = names, all_choices = all_names, default_choice = "AskForCardsChosen" }
     end

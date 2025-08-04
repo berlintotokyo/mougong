@@ -18,6 +18,15 @@ Fk:loadTranslationTable{
 mouJiang:addEffect("viewas", {
   anim_type = "offensive",
   prompt = "#mou__jiang-viewas",
+  filter_pattern = function (self, player, card_name)
+    local cards = player:getCardIds("h")
+    return {
+      max_num = #cards,
+      min_num = #cards,
+      pattern = ".|.|.|hand",
+      subcards = cards
+    }
+  end,
   card_filter = Util.FalseFunc,
   view_as = function(self, player, cards)
     local card = Fk:cloneCard("duel")
