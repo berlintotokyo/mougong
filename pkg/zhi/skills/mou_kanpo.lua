@@ -53,6 +53,8 @@ mouKanpo:addEffect(fk.RoundStart, {
         room:addPlayerMark(player, "mou__kanpo_times", #mark)
         U.setPrivateMark(player, "$mou__kanpo", mark)
         room:setPlayerMark(player, "mou__kanpo_last_chosen", table.simpleClone(mark))
+      else
+        room:setPlayerMark(player, "mou__kanpo_last_chosen", 0)
       end
     end
   end,
