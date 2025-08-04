@@ -87,11 +87,7 @@ GraphicsBox {
         onClicked: {
           close();
           roomScene.state = "notactive";
-          const reply = JSON.stringify(
-            {
-              playerId: selectedItem[0].id
-            }
-          );
+          const reply = { playerId: selectedItem[0].id };
           ClientInstance.replyToServer("", reply);
         }
       }

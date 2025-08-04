@@ -131,7 +131,7 @@ mouXingshang:addEffect("active", {
       if result == "" then
         toId = table.random(availablePlayers)
       else
-        toId = json.decode(result).playerId
+        toId = result.playerId
       end
 
       local to = room:getPlayerById(toId)
