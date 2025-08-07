@@ -61,6 +61,7 @@ mouQicai:addEffect("targetmod", {
 
 mouQicai:addEffect(fk.AfterCardsMove, {
   anim_type = "control",
+  is_delay_effect = true,
   can_trigger = function(self, event, target, player, data)
     if not player:hasSkill(mouQicai.name) then return false end
     local room = player.room
