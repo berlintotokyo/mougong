@@ -8,8 +8,8 @@ Fk:loadTranslationTable{
   [":mou__yingzi"] = "锁定技，摸牌阶段开始时，你每满足以下一项条件此摸牌阶段摸牌基数和本回合手牌上限便+1，" ..
   "你的手牌数不少于2，你的装备区内牌数不少于1，你的体力值不少于2。",
 
-  ["$mou__guose1"] = "还望将军，稍等片刻。",
-  ["$mou__guose2"] = "将军，请留步。",
+  ["$mou__yingzi1"] = "交之总角，付之九州！",
+  ["$mou__yingzi2"] = "定策分两治，纵马饮三江！",
 }
 
 mouYingzi:addEffect(fk.DrawNCards, {
