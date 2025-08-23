@@ -12,7 +12,7 @@ mouTianduViewAs:addEffect("viewas", {
     local all_names = Fk:getAllCardNames("t")
     local names = player:getViewAsCardNames("mou__tiandu", all_names, {})
     if #names > 0 then
-      return UI.CardNameBox { choices = names, all_choices = all_names, default_choice = "AskForCardsChosen" }
+      return UI.CardNameBox { choices = names, all_choices = all_names }
     end
   end,
   expand_pile = function (self)
