@@ -7,7 +7,8 @@ Fk:loadTranslationTable{
   ["mou__mingzhe"] = "明哲",
   [":mou__mingzhe"] = "锁定技，每轮限两次，当你于回合外失去牌时，你选择一名角色，若其有“蓄力技”，令其获得1点“蓄力”点，若其中有非基本牌，则其摸一张牌。",
 
-  ["#mou__mingzhe-choose"] = "明哲：选择一名角色，令其获得1点“蓄力”，摸一张牌",
+  ["#mou__mingzhe_draw-choose"] = "明哲：选择一名角色，若其有蓄力技则其获得1点蓄力点，摸一张牌",
+  ["#mou__mingzhe-choose"] = "明哲：选择一名角色，若其有蓄力技则其获得1点蓄力点",
   ["mou__mingzhe_has_charge"] = "有蓄力技",
 
   ["$mou__mingzhe1"] = "事事不求成功，但求尽善尽全。",
@@ -64,7 +65,7 @@ mouMingzhe:addEffect(fk.AfterCardsMove, {
         targets = room:getAlivePlayers(false),
         min_num = 1,
         max_num = 1,
-        prompt = "#mou__mingzhe-choose",
+        prompt = draw and "#mou__mingzhe_draw-choose" or "#mou__mingzhe-choose",
         skill_name = skillName,
         cancelable = false,
         target_tip_name = "mou__mingzhe",
