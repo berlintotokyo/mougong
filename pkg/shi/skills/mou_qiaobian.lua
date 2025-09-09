@@ -62,7 +62,7 @@ mouQiaobian:addEffect(fk.EventPhaseChanging, {
           local to = tos[1]
           local moveInfos = {}
           for _, id in ipairs(player:getCardIds("j")) do
-            local vcard = player:getVirualEquip(id)
+            local vcard = player:getVirtualEquip(id)
             local card = vcard or Fk:getCardById(id)
             if to:hasDelayedTrick(card.name) or to.dead or table.contains(to.sealedSlots, Player.JudgeSlot) then
               table.insert(moveInfos, {

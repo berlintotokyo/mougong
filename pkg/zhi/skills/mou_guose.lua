@@ -58,7 +58,7 @@ mouGuose:addEffect("active", {
       room:useVirtualCard("indulgence", effect.cards, player, target, skillName)
     else
       for _, id in ipairs(target.player_cards[Player.Judge]) do
-        local card = target:getVirualEquip(id)
+        local card = target:getVirtualEquip(id)
         if not card then card = Fk:getCardById(id) end
         if card.name == "indulgence" then
           room:throwCard({ id }, skillName, target, player)
