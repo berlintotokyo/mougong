@@ -4,8 +4,9 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls
 import Fk
-import Fk.Pages
-import Fk.RoomElement
+import Fk.Components.LunarLTK
+import Fk.Pages.LunarLTK
+import Fk.Components.Common
 
 GraphicsBox {
   id: root
@@ -14,7 +15,7 @@ GraphicsBox {
   property var playerInfos: []
   property string titleName: ""
 
-  title.text: luatr(titleName)
+  title.text: Lua.tr(titleName)
   // TODO: Adjust the UI design in case there are more than 7 cards
   width: 700
   height: 360
@@ -81,7 +82,7 @@ GraphicsBox {
 
       MetroButton {
         Layout.fillWidth: true
-        text: luatr("OK")
+        text: Lua.tr("OK")
         enabled: selectedItem.length
 
         onClicked: {
@@ -95,7 +96,7 @@ GraphicsBox {
       MetroButton {
         id: detailBtn
         enabled: selectedItem.length
-        text: luatr("Show General Detail")
+        text: Lua.tr("Show General Detail")
         onClicked: {
           const { general, deputyGeneral } = selectedItem[0];
           const generals = [general];
@@ -109,7 +110,7 @@ GraphicsBox {
 
   function loadData(data) {
     playerInfos = data[0].map(playerId => {
-      const player = leval(
+      const player = Lua.evaluate(
         `(function()
           local player = ClientInstance:getPlayerById(${playerId})
           return {

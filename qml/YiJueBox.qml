@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
-import Fk.RoomElement
+import Fk
+import Fk.Components.LunarLTK
 
 ColumnLayout {
   id: root
@@ -12,7 +13,7 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.preferredHeight: childrenRect.height + 4
 
-    text: luatr(extra_data.name)
+    text: Lua.tr(extra_data.name)
   }
 
   Text {
@@ -22,7 +23,7 @@ ColumnLayout {
 
     font.pixelSize: 18
     color: "#E4D5A0"
-    text: extra_data.data.map(seat => luatr('seat#' + seat)).join('、')
+    text: extra_data.data.map(seat => Lua.tr('seat#' + seat)).join('、')
 
     wrapMode: Text.WordWrap
     textFormat: Text.RichText
