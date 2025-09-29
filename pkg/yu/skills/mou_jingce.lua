@@ -1,6 +1,7 @@
 local mouJingce = fk.CreateSkill {
   name = "mou__jingce",
   tags = { Skill.Compulsory },
+  derived_piles = "$mou__jingce",
 }
 
 Fk:loadTranslationTable{
@@ -9,6 +10,7 @@ Fk:loadTranslationTable{
   "回合结束时，你预测将获得这些“精策”牌的角色或不被任何角色获得，然后根据预测顺序将这些牌分别置为牌堆顶的第三、六、九张牌" ..
   "（无法置入该位置的牌改为置于牌堆底）。若你预测正确，则你分别摸一、二、三张牌。",
 
+  ["$mou__jingce"] = "精策",
   ["@[mou__jingce_cards]"] = "精策猜测",
   ["#mou__jingce-predict"] = "精策：请选择放置于牌堆顶第%arg张的牌，以及获得此牌的角色",
   ["@predict_to"] = "预测<br>",
@@ -54,7 +56,7 @@ mouJingce:addEffect(fk.TurnStart, {
     return
       target == player and
       player:hasSkill(mouJingce.name) and
-      #player:getPile("mou__jingce") == 0
+      #player:getPile("$mou__jingce") == 0
   end,
   on_use = function(self, event, target, player, data)
     ---@type string
@@ -64,7 +66,7 @@ mouJingce:addEffect(fk.TurnStart, {
     room:notifySkillInvoked(player, skillName, "control")
 
     room:setPlayerMark(player, "@[mou__jingce_cards]", 0)
-    player:addToPile("mou__jingce", room:getNCards(3), false, skillName)
+    player:addToPile("$mou__jingce", room:getNCards(3), false, skillName)
   end,
 })
 
@@ -74,13 +76,13 @@ mouJingce:addEffect(fk.TurnEnd, {
     return
       target == player and
       player:hasSkill(mouJingce.name) and
-      #player:getPile("mou__jingce") > 0
+      #player:getPile("$mou__jingce") > 0
   end,
   on_use = function(self, event, target, player, data)
     ---@type string
     local skillName = mouJingce.name
     local room = player.room
-    local jingceCards = player:getPile("mou__jingce")
+    local jingceCards = player:getPile("$mou__jingce")
 
     player:broadcastSkillInvoke(skillName, math.random(1, 2))
     room:notifySkillInvoked(player, skillName, "control")

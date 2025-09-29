@@ -10,7 +10,7 @@ Fk:loadTranslationTable{
 
 mouJingceSelect:addEffect("active", {
   anim_type = "defensive",
-  expand_pile = "mou__jingce",
+  expand_pile = "$mou__jingce",
   interaction = function()
     return UI.ComboBox { choices = { "mou__jingce_gain", "mou__jingce_nobody" } }
   end,
