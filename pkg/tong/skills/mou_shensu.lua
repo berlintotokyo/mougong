@@ -2,12 +2,12 @@ local mouShensu = fk.CreateSkill({
   name = "mou__shensu",
 })
 
-Fk:loadTranslationTable{
+Fk:loadTranslationTable {
   ["mou__shensu"] = "神速",
-  [":mou__shensu"] = "回合开始时，你可以选择任意项："..
-    "1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。"..
-    "每选择一项便可以视为使用一张【杀】（无距离限制，不可连续指定相同的目标，对应的选项包含跳过出牌阶段则不可被响应）。"..
-    "若这些选项包含跳过相同阶段，你翻面。",
+  [":mou__shensu"] = "回合开始时，你可以选择任意项：" ..
+      "1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。" ..
+      "每选择一项便可以视为使用一张【杀】（无距离限制，不可连续指定相同的目标，对应的选项包含跳过出牌阶段则不可被响应）。" ..
+      "若这些选项包含跳过相同阶段，你翻面。",
 
   ["#mou__shensu-invoke"] = "是否发动 神速，每选择一项便可使用一张无距离限制的【杀】",
   ["mou__shensu_choice1"] = "跳过判定阶段和摸牌阶段",
@@ -25,15 +25,15 @@ mouShensu:addEffect(fk.TurnStart, {
   anim_type = "offensive",
   can_trigger = function(self, event, target, player, data)
     return
-      player == target and
-      player:hasSkill(self) and
-      (
-        (player:canSkip(Player.Judge) and player:canSkip(Player.Draw)) or
-        (player:canSkip(Player.Draw) and player:canSkip(Player.Play)) or
-        (player:canSkip(Player.Play) and player:canSkip(Player.Discard))
-      )
+        player == target and
+        player:hasSkill(self) and
+        (
+          (player:canSkip(Player.Judge) and player:canSkip(Player.Draw)) or
+          (player:canSkip(Player.Draw) and player:canSkip(Player.Play)) or
+          (player:canSkip(Player.Play) and player:canSkip(Player.Discard))
+        )
   end,
-  on_cost = function (self, event, target, player, data)
+  on_cost = function(self, event, target, player, data)
     local choices = {}
     if player:canSkip(Player.Judge) and player:canSkip(Player.Draw) then
       table.insert(choices, "mou__shensu_choice1")
@@ -83,7 +83,23 @@ mouShensu:addEffect(fk.TurnStart, {
     local room = player.room
     local tos = {}
     for _, nojink in ipairs(extra_data) do
-      local slash = Fk:cloneCard("slash")
+      local cards = {}
+      table.every(Fk:getAllCardNames("b", false), function(card)
+        if not not string.find(card, "slash") then
+          table.insertIfNeed(cards, card)
+        end
+        return true
+      end)
+      local slash_name = room:askToChoice(player, {
+        choices = cards,
+        min_num = 1,
+        max_num = 1,
+        prompt = "#mini_mou__shensu-slash_choose",
+        skill_name = "mini_mou__shensu",
+        cancelable = false,
+      })
+      local slash = Fk:cloneCard(slash_name)
+      if slash == nil then return end
       slash.skillName = skillName
       local max_num = slash.skill:getMaxTargetNum(player, slash)
       local targets = {}
@@ -125,11 +141,11 @@ mouShensu:addEffect(fk.TurnStart, {
   end,
 })
 
-Fk:addTargetTip{
+Fk:addTargetTip {
   name = "mou__shensu",
   target_tip = function(_, _, to_select, _, _, _, _, extra_data)
     if type(extra_data.extra_data) == "table" and table.contains(extra_data.extra_data, to_select) then
-      return { {content = "mou__shensu_prohibit", type = "warning"} }
+      return { { content = "mou__shensu_prohibit", type = "warning" } }
     end
   end,
 }
