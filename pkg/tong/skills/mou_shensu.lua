@@ -4,16 +4,15 @@ local mouShensu = fk.CreateSkill({
 
 Fk:loadTranslationTable {
   ["mou__shensu"] = "神速",
-  [":mou__shensu"] = "回合开始时，你可以选择任意项：" ..
-      "1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。" ..
-      "每选择一项便可以视为使用一张【杀】（无距离限制，不可连续指定相同的目标，对应的选项包含跳过出牌阶段则不可被响应）。" ..
-      "若这些选项包含跳过相同阶段，你翻面。",
+  [":mou__shensu"] = "回合开始时，你可以选择任意项：1.跳过判定阶段和摸牌阶段；2.跳过摸牌阶段和出牌阶段；3.跳过出牌阶段和弃牌阶段。"..
+    "你每以此法选择一项，便视为使用一张无距离限制的任意一种【杀】（不可连续指定相同的目标）。"..
+    "若你跳过了出牌阶段，对应的【杀】不可响应；若你选择跳过的阶段有所重复，你翻面。",
 
   ["#mou__shensu-invoke"] = "是否发动 神速，每选择一项便可使用一张无距离限制的【杀】",
   ["mou__shensu_choice1"] = "跳过判定阶段和摸牌阶段",
   ["mou__shensu_choice2"] = "跳过摸牌阶段和出牌阶段",
   ["mou__shensu_choice3"] = "跳过出牌阶段和弃牌阶段",
-  ["#mou__shensu-slash"] = "神速：选择%arg名目标角色，对其使用【杀】%arg2",
+  ["#mou__shensu-slash"] = "神速：选择使用【杀】的目标角色%arg",
   ["mou__shensu_nojink"] = "（不可被响应）",
   ["mou__shensu_prohibit"] = "重复目标",
 
@@ -26,7 +25,7 @@ mouShensu:addEffect(fk.TurnStart, {
   can_trigger = function(self, event, target, player, data)
     return
         player == target and
-        player:hasSkill(self) and
+        player:hasSkill(mouShensu.name) and
         (
           (player:canSkip(Player.Judge) and player:canSkip(Player.Draw)) or
           (player:canSkip(Player.Draw) and player:canSkip(Player.Play)) or
@@ -82,57 +81,42 @@ mouShensu:addEffect(fk.TurnStart, {
     end
     local room = player.room
     local tos = {}
+    local slash_names = { "slash" }
+    table.every(Fk:getAllCardNames("b", false), function(card)
+      if not not string.find(card, "slash") then
+        table.insertIfNeed(slash_names, card)
+      end
+      return true
+    end)
     for _, nojink in ipairs(extra_data) do
-      local cards = {}
-      table.every(Fk:getAllCardNames("b", false), function(card)
-        if not not string.find(card, "slash") then
-          table.insertIfNeed(cards, card)
-        end
-        return true
-      end)
-      local slash_name = room:askToChoice(player, {
-        choices = cards,
-        min_num = 1,
-        max_num = 1,
-        prompt = "#mini_mou__shensu-slash_choose",
-        skill_name = "mini_mou__shensu",
-        cancelable = false,
-      })
-      local slash = Fk:cloneCard(slash_name)
-      if slash == nil then return end
-      slash.skillName = skillName
-      local max_num = slash.skill:getMaxTargetNum(player, slash)
-      local targets = {}
+      local ava_tos = {}
       for _, p in ipairs(room.alive_players) do
-        if p ~= player and not table.contains(tos, p) and not player:isProhibited(p, slash) then
-          table.insert(targets, p)
+        if p ~= player and not table.contains(tos, p.id) then
+          table.insert(ava_tos, p.id)
         end
       end
-      tos = room:askToChoosePlayers(
-        player,
-        {
-          targets = targets,
-          min_num = 1,
-          max_num = max_num,
-          prompt = "#mou__shensu-slash:::" .. tostring(max_num) .. ":" .. (nojink and "mou__shensu_nojink" or ""),
-          skill_name = skillName,
-          cancelable = true,
-          target_tip_name = "mou__shensu",
-          extra_data = table.map(tos, Util.IdMapper),
-        }
-      )
-      if #tos > 0 then
-        local use = {
-          from = target,
-          tos = tos,
-          card = slash,
-          extraUse = true,
-        }
+      if #ava_tos == 0 then break end
+      local use = room:askToUseVirtualCard(player, {
+        name = slash_names,
+        skill_name = skillName,
+        prompt = "#mou__shensu-slash:::" .. (nojink and "mou__shensu_nojink" or ""),
+        cancelable = true,
+        extra_data = {
+          bypass_times = true,
+          bypass_distances = true,
+          exclusive_targets = ava_tos,
+        },
+        skip = true,
+      })
+      if use then
+        tos = table.map(use.tos, Util.IdMapper)
         if nojink then
           use.disresponsiveList = room:getAlivePlayers(false)
         end
         room:useCard(use)
         if player.dead then break end
+      else
+        break
       end
     end
     if player:isAlive() and #choices > 1 and table.contains(choices, "mou__shensu_choice2") then
