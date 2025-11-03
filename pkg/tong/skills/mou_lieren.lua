@@ -4,10 +4,10 @@ local mouLieren = fk.CreateSkill({
 
 Fk:loadTranslationTable{
   ["mou__lieren"] = "烈刃",
-  [":mou__lieren"] = "当你使用【杀】指定一名其他角色为唯一目标后，你可以摸一张牌，然后与其拼点。"..
+  [":mou__lieren"] = "当你使用【杀】指定一名其他角色为唯一目标后，你可以与其拼点。"..
   "若你赢，此【杀】结算结束后，你可对另一名其他角色造成1点伤害。",
 
-  ["#mou__lieren-invoke"] = "是否使用烈刃，摸一张牌并与%dest拼点",
+  ["#mou__lieren-invoke"] = "烈刃：你可与%dest拼点",
   ["#mou__lieren_delay"] = "烈刃",
   ["#mou__lieren-choose"] = "烈刃：可选择一名角色，对其造成1点伤害",
 
@@ -24,7 +24,8 @@ mouLieren:addEffect(fk.TargetSpecified, {
       data.card.trueName == "slash" and
       data.to ~= player and
       data:isOnlyTarget(data.to) and
-      not (data.to.dead or data.to:isKongcheng())
+      data.to:isAlive() and
+      player:canPindian(data.to)
   end,
   on_cost = function(self, event, target, player, data)
     return player.room:askToSkillInvoke(player, { skill_name = mouLieren.name, prompt = "#mou__lieren-invoke::" .. data.to.id })
@@ -32,10 +33,11 @@ mouLieren:addEffect(fk.TargetSpecified, {
   on_use = function(self, event, _, player, data)
     ---@type string
     local skillName = mouLieren.name
-    local room = player.room
     local target = data.to
-    room:drawCards(player, 1, skillName)
-    if player.dead or target.dead or player:isKongcheng() or target:isKongcheng() then return false end
+    if not (player:isAlive() and target:isAlive() and player:canPindian(data.to)) then
+      return false
+    end
+
     local pindian = player:pindian({ target }, skillName)
     if pindian.results[data.to].winner == player then
       data.extra_data = data.extra_data or {}
