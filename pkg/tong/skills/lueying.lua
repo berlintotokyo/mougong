@@ -22,9 +22,10 @@ lueying:addEffect(fk.TargetSpecified, {
   end,
   can_trigger = function(self, event, target, player, data)
     return
-      player:hasSkill(lueying.name) and
       target == player and
       data.card.trueName == "slash" and
+      player.phase == Player.Play and
+      player:hasSkill(lueying.name) and
       player:usedEffectTimes(self.name, Player.HistoryPhase) < 2
   end,
   on_cost = Util.TrueFunc,
